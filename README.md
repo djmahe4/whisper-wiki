@@ -13,7 +13,7 @@ A local-first, real-time speech-to-wiki application that captures audio (via Mic
 - **AI Models & SDK**: `google-genai` Python SDK
   - **Light reasoning**: `gemma-4-26b-it` (Entity extraction & novelty classification)
   - **Deep reasoning**: `gemma-4-31b-it` (Wiki management, updates, thinking mode enabled)
-  - **Search agent**: `gemini-2.0-flash-lite` (Google Search grounding for unknown terminologies)
+  - **Search agent**: `gemini-3.1-flash-lite` (Google Search grounding for unknown terminologies)
 - **Database (Source of Truth)**: `aiosqlite` + `SQLModel` + SQLite FTS5 (for fast keyword search)
 - **Vector Storage**: `VectorIndex` interface with `SQLiteVectorIndex` (brute-force cosine default) and `ChromaVectorIndex` (optional persistence backend)
 - **Web App / Dashboard**: FastAPI + WebSockets + Vanilla CSS & HTML
