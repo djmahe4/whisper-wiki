@@ -110,6 +110,42 @@ graph LR
 
 ---
 
+## 4.5 Human-in-the-Loop (HITL) Subtitle Correction Flow
+
+To prevent raw speech transcription errors from immediately propagating to the downstream Agent 2 wiki update database tasks, the server implements an offset delay loop via `FastAPI` WebSockets and a background task worker.
+
+```mermaid
+sequenceDiagram
+    participant Pipe as Pipeline Loop
+    participant Queue as WS Segment Queue
+    participant Worker as WS Broadcast Worker
+    participant DB as SQLite DB
+    participant WS as WebSocket Clients (UI)
+
+    Pipe->>DB: save_segment() (Immediately)
+    Pipe->>Queue: enqueue_segment()
+    activate Queue
+    Queue-->>Worker: Dequeue segment
+    deactivate Queue
+    
+    activate Worker
+    Note over Worker: Wait HITL_DELAY_OFFSET<br>(e.g. 15 seconds)
+    Worker->>WS: Broadcast transcript segment
+    deactivate Worker
+    
+    Note over WS: User sees text in UI<br>Clicks "Correct"
+    WS->>DB: POST /api/correct (Submit edit)
+    Note over DB: Set is_corrected = 1<br>Set corrected_text = "..."
+```
+
+### 4.6 Operator Capabilities during the HITL Window
+During the `HITL_DELAY_OFFSET` delay window (e.g. 15 seconds after a phrase is spoken):
+1. **Live Verification**: The transcript segment is held in the browser's volatile UI list.
+2. **Text Override**: The operator can click the **✏️ Correct** button to open an input area, freeze the segment, type modifications (fixing spelling, grammar, acronyms, or Whisper homophone transcription errors), and submit the correction.
+3. **Failsafe DB Commit**: When submitted, the front-end sends a `POST /api/correct` payload. The database updates the entry row by setting `is_corrected = True` and mapping the original text to the `corrected_text` value for downstream processing and auditing.
+
+---
+
 ## 5. Architectural Glossary & Details
 
 ### 5.1 Unfamiliar / New Terms
