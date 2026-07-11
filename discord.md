@@ -42,15 +42,18 @@ uv run whisper-wiki --source discord
 
 ---
 
-## 2. In-Discord Interaction Loop
+### Command Behaviors and Constraints
 
-Once the bot is online, join a voice channel in your Discord server and use these text commands in any text channel:
+These commands only work in server text channels. **They do not work in Direct Messages (Private Chats).**
 
-| Command | Action | Description |
-| :--- | :--- | :--- |
-| `!join` | Connect to Voice | The bot joins your active voice channel and starts capture. |
-| `!leave` | Disconnect | The bot stops recording and disconnects. |
-| `!wiki` | Status Query | Responds pointing to the local dashboard address. |
+* **`!join`**:
+  * **Behavior**: The bot joins the active voice channel of the user who typed the command. If the user moves to another voice channel and runs `!join` again, the bot moves with them.
+  * **Constraint**: The user **must** be connected to a voice channel in the same server. If the user is not in a voice channel, the bot returns a warning: `❌ You must be in a voice channel.`
+* **`!leave`**:
+  * **Behavior**: Stop recording the stream, disconnect from the current voice channel, and clean up audio resources.
+  * **Constraint**: Only works if the bot is currently connected to a voice channel in that server.
+* **`!wiki`**:
+  * **Behavior**: Responds with a text status message pointing to the dashboard (`http://localhost:8000`), letting users know their transcription wiki is building.
 
 ### Technical Audio Flow
 ```
