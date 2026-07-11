@@ -18,9 +18,19 @@ A local-first, real-time speech-to-wiki application that captures audio (via Mic
 - **Vector Storage**: `VectorIndex` interface with `SQLiteVectorIndex` (brute-force cosine default) and `ChromaVectorIndex` (optional persistence backend)
 - **Web App / Dashboard**: FastAPI + WebSockets + Vanilla CSS & HTML
 - **Opus Audio Decoding**: `py-cord` (Discord voice client)
+- **HITL Dashboard**: FastAPI + WebSockets with adjustable 15s offset delay for manual corrections
 - **Dependencies & Setup**: `uv` package manager
 
 ---
+
+## Key Features
+
+- **Real-Time Ingestion**: Support for Microphone and Discord voice channels (Opus decoding and 48kHz to 16kHz resampling).
+- **VAD Segmentation**: Minimal silence threshold checking via `webrtcvad` to ensure only vocal segments are transcribed.
+- **3-Tier AI Pipeline**: Rotating rate-limiting structure using Gemma 26B, Gemma 31B (Thinking enabled), and gemini-3.1-flash-lite.
+- **Human-in-the-Loop Correction**: Web subtitle dashboard streaming text with a configurable offset delay (e.g. 15s), allowing users to review and edit transcriptions before database entry.
+- **Hybrid Retrieval**: Combine BM25 keyword matching (SQLite FTS5) and semantic vector similarity (SentenceTransformers) through Reciprocal Rank Fusion.
+
 
 ## Prerequisites
 
